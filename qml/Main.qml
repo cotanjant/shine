@@ -596,6 +596,13 @@ Window {
 
                         Item { Layout.fillWidth: true }
 
+                        Text {
+                            text: "v" + Qt.application.version
+                            color: "#64748B"
+                            font.pixelSize: 10
+                            Layout.rightMargin: 4
+                        }
+
                         Rectangle {
                             implicitWidth: folderLabel.implicitWidth + 14
                             height: 26

@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: 'Optional tag to publish a GitHub Release (e.g. v0.1.0)'
+        description: 'Optional tag to publish a GitHub Release (e.g. v0.2.0)'
         required: false
         default: ''
 
@@ -72,11 +72,15 @@ jobs:
 
       - name: Configure (Windows)
         if: runner.os == 'Windows'
-        run: cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="${{ env.Qt6_DIR }}" -DSHINE_REQUIRE_UI=ON
+        env:
+          SHINE_RELEASE_TAG: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || inputs.release_tag }}
+        run: cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="${{ env.Qt6_DIR }}" -DSHINE_REQUIRE_UI=ON -DSHINE_VERSION_OVERRIDE="$env:SHINE_RELEASE_TAG"
 
       - name: Configure (Linux)
         if: runner.os == 'Linux'
-        run: cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DSHINE_REQUIRE_UI=ON
+        env:
+          SHINE_RELEASE_TAG: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || inputs.release_tag }}
+        run: cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DSHINE_REQUIRE_UI=ON -DSHINE_VERSION_OVERRIDE="$SHINE_RELEASE_TAG"
 
       - name: Build
         run: cmake --build build --parallel

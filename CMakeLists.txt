@@ -1,6 +1,13 @@
 ﻿cmake_minimum_required(VERSION 3.21)
 
-project(shine VERSION 0.1.0 LANGUAGES CXX)
+set(SHINE_VERSION_OVERRIDE "" CACHE STRING "Optional semantic version override (MAJOR.MINOR.PATCH), e.g. from a git tag")
+if(SHINE_VERSION_OVERRIDE MATCHES "^v?([0-9]+\\.[0-9]+\\.[0-9]+)$")
+    set(SHINE_PROJECT_VERSION "${CMAKE_MATCH_1}")
+else()
+    set(SHINE_PROJECT_VERSION "0.2.0")
+endif()
+
+project(shine VERSION ${SHINE_PROJECT_VERSION} LANGUAGES CXX)
 
 include(GNUInstallDirs)
 
@@ -67,6 +74,7 @@ target_include_directories(shine_core
 )
 
 target_link_libraries(shine_core PRIVATE shine_warnings)
+target_compile_definitions(shine_core PUBLIC SHINE_VERSION_STRING="${PROJECT_VERSION}")
 
 if(WIN32)
     target_compile_definitions(shine_core PUBLIC
@@ -112,9 +120,22 @@ elseif(UNIX AND NOT APPLE)
 endif()
 
 if(WIN32)
+    file(TO_CMAKE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/packaging/windows/shine.ico" SHINE_ICO_RC_PATH)
+    configure_file(
+        packaging/windows/shine_daemon.rc.in
+        "${CMAKE_CURRENT_BINARY_DIR}/generated/shine_daemon.rc"
+        @ONLY
+    )
+    configure_file(
+        packaging/windows/shine.rc.in
+        "${CMAKE_CURRENT_BINARY_DIR}/generated/shine.rc"
+        @ONLY
+    )
+
     add_executable(shine_daemon WIN32
         src/daemon/daemon_app.cpp
         src/daemon/main.cpp
+        "${CMAKE_CURRENT_BINARY_DIR}/generated/shine_daemon.rc"
     )
 else()
     add_executable(shine_daemon
@@ -141,7 +162,7 @@ if(SHINE_BUILD_UI)
                 src/ui/display_model.hpp
                 src/ui/clip_model.cpp
                 src/ui/clip_model.hpp
-                packaging/windows/shine.rc
+                "${CMAKE_CURRENT_BINARY_DIR}/generated/shine.rc"
             )
         else()
             qt_add_executable(shine_app

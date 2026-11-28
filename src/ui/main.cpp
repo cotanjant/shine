@@ -43,6 +43,7 @@ int main(int argc, char** argv) {
     QApplication app(argc, argv);
     app.setApplicationName(QStringLiteral("Shine"));
     app.setOrganizationName(QStringLiteral("Shine"));
+    app.setApplicationVersion(QStringLiteral(SHINE_VERSION_STRING));
 
     QQuickStyle::setStyle(QStringLiteral("Basic"));
 
@@ -65,7 +66,7 @@ int main(int argc, char** argv) {
     std::unique_ptr<QMenu> trayMenu;
     if (trayAvailable) {
         trayIcon = std::make_unique<QSystemTrayIcon>(build_tray_icon(controller.recording()));
-        trayIcon->setToolTip(QStringLiteral("Shine Screen Recorder"));
+        trayIcon->setToolTip(QStringLiteral("Shine %1").arg(app.applicationVersion()));
 
         trayMenu = std::make_unique<QMenu>();
         QAction* toggleAction = trayMenu->addAction(QStringLiteral("Start / Stop Recording"));

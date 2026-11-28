@@ -546,6 +546,10 @@ void test_ipc_roundtrip_extended() {
 } // namespace
 
 int main() {
+    const std::string versionStr(SHINE_VERSION_STRING);
+    SHINE_CHECK(!versionStr.empty());
+    SHINE_CHECK(versionStr.find('.') != std::string::npos);
+
     test_result_and_config();
     test_ipc_roundtrip();
     test_mp4_validator();
